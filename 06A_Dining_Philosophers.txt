@@ -1,0 +1,17 @@
+import threading as t
+import time
+n = int(input('Number of philosophers: '))
+meals = int(input('Meals per philosopher: '))
+assert n >= 2 and meals > 0
+forks = [t.Lock() for _ in range(n)]
+def philosopher(i):
+    # Acquire forks in global order to prevent circular wait.
+    a, b = sorted((i, (i+1)%n))
+    for _ in range(meals):
+        print(i, 'thinking')
+        with forks[a], forks[b]:
+            print(i, 'eating')
+            time.sleep(0.1)
+threads = [t.Thread(target=philosopher, args=(i,)) for i in range(n)]
+for x in threads: x.start()
+for x in threads: x.join()

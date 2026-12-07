@@ -1,0 +1,38 @@
+# Priority Preemptive scheduling; integer arrival and burst times.
+from collections import deque
+n = int(input('Number of processes: '))
+assert n > 0
+arrival, burst, priority = [], [], []
+for i in range(n):
+    a, b = map(int, input(f'P{i+1} arrival burst: ').split())
+    assert a >= 0 and b > 0
+    arrival.append(a); burst.append(b)
+    priority.append(int(input('Priority (lower = higher): ')))
+remaining = burst.copy()
+finish = [0]*n
+time = 0
+chart = []
+def run(i, duration):
+    global time
+    name = 'Idle' if i is None else f'P{i+1}'
+    if chart and chart[-1][0] == name:
+        chart[-1] = (name, chart[-1][1], time+duration)
+    else:
+        chart.append((name, time, time+duration))
+    time += duration
+    if i is not None:
+        remaining[i] -= duration
+        if remaining[i] == 0: finish[i] = time
+while any(remaining):
+    ready = [i for i in range(n) if remaining[i] and arrival[i] <= time]
+    if not ready:
+        run(None, min(arrival[i] for i in range(n) if remaining[i])-time)
+        continue
+    i = min(ready, key=lambda i: (priority[i], arrival[i], i))
+    run(i, 1)
+print('Gantt chart:')
+print(' | '.join(f'{a} [{b}-{c}]' for a,b,c in chart))
+print('PID\tAT\tBT\tFT\tTAT\tWT')
+for i in range(n):
+    tat = finish[i]-arrival[i]
+    print(f'P{i+1}\t{arrival[i]}\t{burst[i]}\t{finish[i]}\t{tat}\t{tat-burst[i]}')

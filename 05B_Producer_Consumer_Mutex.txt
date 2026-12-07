@@ -1,0 +1,22 @@
+import threading as t
+capacity = int(input('Buffer capacity: '))
+items = list(map(int, input('Enter items to produce (space-separated integers): ').split()))
+assert capacity > 0
+buffer = []
+condition = t.Condition(t.Lock())
+def producer():
+    for i in items:
+        with condition:
+            condition.wait_for(lambda: len(buffer) < capacity)
+            buffer.append(i)
+            print('Produced', i)
+            condition.notify_all()
+def consumer():
+    for _ in items:
+        with condition:
+            condition.wait_for(lambda: bool(buffer))
+            print('Consumed', buffer.pop(0))
+            condition.notify_all()
+a = t.Thread(target=producer)
+b = t.Thread(target=consumer)
+a.start(); b.start(); a.join(); b.join()

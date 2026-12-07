@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+read -rp 'Enter space-separated integers: ' -a a
+for x in "${a[@]}"; do
+ [[ $x =~ ^-?(0|[1-9][0-9]*)$ ]] || { echo 'Invalid integer'; exit 1; }
+done
+n=${#a[@]}
+for ((i=0;i<n-1;i++)); do
+ for ((j=0;j<n-i-1;j++)); do
+  if ((a[j]>a[j+1])); then
+   t=${a[j]}; a[j]=${a[j+1]}; a[j+1]=$t
+  fi
+ done
+done
+echo "Sorted: ${a[*]}"

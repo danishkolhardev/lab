@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+read -rp 'Seconds: ' n
+[[ $n =~ ^(0|[1-9][0-9]*)$ ]] || { echo 'Invalid seconds'; exit 1; }
+for ((i=n;i>=1;i--)); do
+ echo "$i seconds remaining..."
+ sleep 1
+done

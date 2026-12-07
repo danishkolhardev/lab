@@ -1,0 +1,27 @@
+# Periodic tasks, implicit deadlines equal to periods, preemptive unit-time simulation.
+n = int(input('Number of tasks: '))
+tasks = []
+for i in range(n):
+    c, p = map(int, input(f'T{i+1} execution time and period: ').split())
+    assert c > 0 and p > 0
+    tasks.append((c,p))
+horizon = int(input('Simulation duration: '))
+jobs = []
+misses = 0
+for time in range(horizon+1):
+    for j in jobs[:]:
+        if j[2] <= time:
+            print(f'Deadline missed: T{j[0]+1} at {time}')
+            misses += 1
+            jobs.remove(j)
+    if time == horizon: break
+    for i,(c,p) in enumerate(tasks):
+        if time % p == 0: jobs.append([i,c,time+p])
+    if not jobs:
+        print(f'{time}-{time+1}: Idle')
+        continue
+    j = min(jobs, key=lambda j: (j[2]-time-j[1], j[0], j[2]))
+    print(f'{time}-{time+1}: T{j[0]+1}')
+    j[1] -= 1
+    if j[1] == 0: jobs.remove(j)
+print('Deadline misses:', misses)

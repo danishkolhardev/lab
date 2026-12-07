@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+total=0
+while true; do
+ read -rp 'Enter integer (0 to stop): ' n || break
+ [[ $n =~ ^-?(0|[1-9][0-9]*)$ ]] || { echo 'Enter a valid integer'; continue; }
+ (( n == 0 )) && break
+ (( total += n ))
+done
+echo "Sum: $total"

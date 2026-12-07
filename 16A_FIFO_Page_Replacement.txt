@@ -1,0 +1,17 @@
+pages = list(map(int, input('Page reference string: ').split()))
+capacity = int(input('Number of frames: '))
+assert capacity > 0
+frames = []
+faults = 0
+for i, page in enumerate(pages):
+    hit = page in frames
+    if hit:
+        pass
+    else:
+        faults += 1
+        if len(frames) == capacity:
+            frames.pop(0)
+        frames.append(page)
+    print(page, frames, 'Hit' if hit else 'Fault')
+print('Page faults:', faults)
+print('Page hits:', len(pages)-faults)

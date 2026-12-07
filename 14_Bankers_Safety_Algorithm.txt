@@ -1,0 +1,24 @@
+n,m = map(int,input('Processes and resource types: ').split())
+assert n > 0 and m > 0
+print('Allocation matrix:')
+a = [list(map(int,input().split())) for _ in range(n)]
+print('Maximum matrix:')
+maximum = [list(map(int,input().split())) for _ in range(n)]
+work = list(map(int,input('Available resources: ').split()))
+assert len(work) == m and all(x >= 0 for x in work)
+assert all(len(row) == m and all(x >= 0 for x in row) for row in a + maximum)
+assert all(maximum[i][j] >= a[i][j] for i in range(n) for j in range(m))
+need = [[maximum[i][j]-a[i][j] for j in range(m)] for i in range(n)]
+print('Need matrix:', need)
+sequence = []
+while len(sequence)<n:
+    for i in range(n):
+        if i not in sequence and all(need[i][j]<=work[j] for j in range(m)):
+            sequence.append(i)
+            work = [work[j]+a[i][j] for j in range(m)]
+            break
+    else:
+        print('Unsafe state')
+        break
+else:
+    print('Safe sequence:', ' -> '.join(f'P{i}' for i in sequence))

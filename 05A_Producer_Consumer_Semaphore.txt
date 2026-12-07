@@ -1,0 +1,24 @@
+import threading as t
+capacity = int(input('Buffer capacity: '))
+items = list(map(int, input('Enter items to produce (space-separated integers): ').split()))
+assert capacity > 0
+buffer = []
+empty = t.Semaphore(capacity)
+full = t.Semaphore(0)
+mutex = t.Semaphore(1)
+def producer():
+    for i in items:
+        empty.acquire()
+        with mutex:
+            buffer.append(i)
+            print('Produced', i)
+        full.release()
+def consumer():
+    for _ in items:
+        full.acquire()
+        with mutex:
+            print('Consumed', buffer.pop(0))
+        empty.release()
+a = t.Thread(target=producer)
+b = t.Thread(target=consumer)
+a.start(); b.start(); a.join(); b.join()
